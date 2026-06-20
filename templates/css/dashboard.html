@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctor Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f4f7fb;
+            color: #333;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 30px;
+            background: #ffffff;
+            border-bottom: 2px solid #e6e9ef;
+        }
+
+        .header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .doctor-name {
+            color: #1a73e8;
+            font-weight: 600;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            padding: 25px 30px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .card h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .card b {
+            display: block;
+            margin-top: 8px;
+            font-size: 26px;
+            color: #1a73e8;
+        }
+
+        /* ===== ACTION LINKS ===== */
+        .actions {
+            padding: 0 30px;
+            margin-bottom: 10px;
+        }
+
+        .actions a {
+            text-decoration: none;
+            margin-right: 15px;
+            font-weight: 600;
+            color: #1a73e8;
+        }
+
+        .actions a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== TABLE ===== */
+        .table-container {
+            padding: 20px 30px 40px;
+        }
+
+        .table-container h3 {
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        th {
+            background: #f1f3f8;
+            padding: 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #555;
+        }
+
+        td {
+            padding: 12px;
+            border-top: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f9fbff;
+        }
+
+        .status-not-tested {
+            color: #999;
+            font-style: italic;
+        }
+
+        .predict-btn {
+            background: #1a73e8;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .predict-btn:hover {
+            background: #155ec0;
+        }
+
+        /* ===== FOOTER SPACE ===== */
+        .footer-space {
+            height: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+    <h3>{{ doctor.clinic }}</h3>
+    <h3 class="doctor-name">👨‍⚕️ Dr. {{ doctor.name }}</h3>
+</div>
+
+<!-- ===== STATS ===== -->
+<div class="cards">
+    <div class="card">
+        <h4>Total Patients</h4>
+        <b>{{ total }}</b>
+    </div>
+
+    {% for k, v in stats.items() %}
+    <div class="card">
+        <h4>{{ k.replace("_", " ") }}</h4>
+        <b>{{ v }}</b>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ===== ACTIONS ===== -->
+<div class="actions">
+    <a href="/add_patient">➕ Add New Patient</a>
+    <a href="/history">📜 View Full History</a>
+</div>
+
+<!-- ===== TABLE ===== -->
+<div class="table-container">
+    <h3>Recent Patients</h3>
+
+    <table>
+        <tr>
+            <th>Patient Name</th>
+            <th>Last Visit</th>
+            <th>Action</th>
+        </tr>
+
+        {% for item in dashboard_data %}
+        <tr>
+            <td>{{ item.patient.name }}</td>
+
+            <td>
+                {% if item.diagnosis %}
+                    {{ item.diagnosis.date.strftime("%d %b %Y") }}
+                {% else %}
+                    <span class="status-not-tested">Not Tested</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <a class="predict-btn" href="/predict/{{ item.patient.id }}">
+                    Predict
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="footer-space"></div>
+
+</body>
+</html>

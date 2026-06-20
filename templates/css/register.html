@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctor Registration</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #eaf1fb, #f6f9ff);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .register-container {
+            background: #ffffff;
+            width: 420px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .register-container h2 {
+            text-align: center;
+            margin-bottom: 5px;
+            color: #1a73e8;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .register-container input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .register-container input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .register-container button {
+            width: 100%;
+            padding: 11px;
+            background: #1a73e8;
+            border: none;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .register-container button:hover {
+            background: #155ec0;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #1a73e8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .clinic-badge {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+    <div class="clinic-badge">
+        Diabetic Retinography System
+    </div>
+
+    <h2>Doctor Registration</h2>
+    <div class="subtitle">
+        Register your clinic and professional details
+    </div>
+
+    <form method="post">
+        <input name="clinic" placeholder="Clinic / Hospital Name" required>
+        <input name="name" placeholder="Doctor Full Name" required>
+        <input name="email" type="email" placeholder="Email Address" required>
+        <input name="mobile" type="tel" placeholder="Mobile Number" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button type="submit">Create Account</button>
+    </form>
+
+    <div class="login-link">
+        Already registered?
+        <a href="/">Login here</a>
+    </div>
+
+</div>
+
+</body>
+</html>

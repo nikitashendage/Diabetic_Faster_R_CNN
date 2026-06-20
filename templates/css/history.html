@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient History | Diabetic Retinopathy Detection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2a5bd7;
+            --primary-light: #e8f0fe;
+            --secondary: #00a896;
+            --danger: #e63946;
+            --warning: #ff9f1c;
+            --success: #2a9d8f;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 10px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 20px 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .page-info h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .page-info p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+        
+        .total-patients {
+            background: var(--primary-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Search and Filter Section */
+        .search-section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: end;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            padding: 12px 15px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(42, 91, 215, 0.1);
+        }
+        
+        .search-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 46px;
+        }
+        
+        .search-btn:hover {
+            background-color: #1a4bc7;
+            transform: translateY(-2px);
+        }
+        
+        .clear-btn {
+            background-color: white;
+            color: var(--gray);
+            border: 2px solid var(--gray-light);
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 46px;
+            text-decoration: none;
+        }
+        
+        .clear-btn:hover {
+            background-color: var(--gray-light);
+            transform: translateY(-2px);
+        }
+        
+        /* Filters Row */
+        .filters-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-light);
+        }
+        
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .filter-tag .close {
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .filter-tag .close:hover {
+            opacity: 1;
+        }
+        
+        /* History Table */
+        .history-section {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            border: 2px solid var(--gray-light);
+            transition: var(--transition);
+        }
+        
+        .export-btn:hover {
+            background: var(--gray-light);
+            transform: translateY(-2px);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        thead {
+            background-color: #f1f5fd;
+        }
+        
+        th {
+            padding: 16px 12px;
+            text-align: left;
+            color: var(--dark);
+            font-weight: 600;
+            border-bottom: 2px solid var(--gray-light);
+            position: relative;
+        }
+        
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th.sortable:hover {
+            background-color: #e8effd;
+        }
+        
+        th i {
+            margin-left: 5px;
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        tbody tr {
+            transition: var(--transition);
+        }
+        
+        tbody tr:hover {
+            background-color: #f8fafd;
+        }
+        
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .patient-details h4 {
+            margin-bottom: 4px;
+            color: var(--dark);
+        }
+        
+        .patient-details p {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        .stage-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .stage-no-dr {
+            background-color: #e6f7f5;
+            color: var(--success);
+        }
+        
+        .stage-mild {
+            background-color: #fff9db;
+            color: #b08c00;
+        }
+        
+        .stage-moderate {
+            background-color: #fff4e6;
+            color: var(--warning);
+        }
+        
+        .stage-severe {
+            background-color: #ffeaea;
+            color: var(--danger);
+        }
+        
+        .stage-proliferative {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .date-cell {
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .date-cell .time {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+        
+        .retina-image {
+            width: 80px;
+            height: 60px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 2px solid var(--gray-light);
+            transition: var(--transition);
+        }
+        
+        .retina-image:hover {
+            transform: scale(1.8);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            position: relative;
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .view-btn {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .view-btn:hover {
+            background-color: #1a4bc7;
+            transform: translateY(-2px);
+        }
+        
+        .analysis-btn {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .analysis-btn:hover {
+            background-color: #008577;
+            transform: translateY(-2px);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--gray-light);
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: var(--gray);
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .page-btn {
+            padding: 10px 16px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            background: white;
+            border: 2px solid var(--gray-light);
+            transition: var(--transition);
+        }
+        
+        .page-btn:hover {
+            background: var(--gray-light);
+        }
+        
+        .page-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Navigation */
+        .navigation {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            background-color: white;
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            border: 2px solid var(--gray-light);
+            transition: var(--transition);
+        }
+        
+        .back-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .back-btn:hover i {
+            color: white;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-light);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .table-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="page-info">
+                <h1><i class="fas fa-history"></i> Patient History</h1>
+                <p>View and manage patient diagnosis records</p>
+            </div>
+            <div class="total-patients">
+                <i class="fas fa-users"></i>
+                <span>{{ history_data|length }} Patients</span>
+            </div>
+        </header>
+        
+        <!-- Search and Filter Section -->
+        <section class="search-section">
+            <h3 class="section-title"><i class="fas fa-search"></i> Search & Filter</h3>
+            
+            <form method="get" class="search-form">
+                <div class="form-group">
+                    <label class="form-label">Search Patient</label>
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Name, email, or mobile number"
+                        value="{{ search }}"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Diagnosis Stage</label>
+                    <select name="stage" class="form-control">
+                        <option value="">All Stages</option>
+                        <option value="No_DR" {% if stage == "No_DR" %}selected{% endif %}>No DR</option>
+                        <option value="Mild" {% if stage == "Mild" %}selected{% endif %}>Mild</option>
+                        <option value="Moderate" {% if stage == "Moderate" %}selected{% endif %}>Moderate</option>
+                        <option value="Severe" {% if stage == "Severe" %}selected{% endif %}>Severe</option>
+                        <option value="Proliferate_DR" {% if stage == "Proliferate_DR" %}selected{% endif %}>Proliferative DR</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Date Range</label>
+                    <input
+                        type="date"
+                        name="start_date"
+                        class="form-control"
+                        value="{{ start_date }}"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">to</label>
+                    <input
+                        type="date"
+                        name="end_date"
+                        class="form-control"
+                        value="{{ end_date }}"
+                    >
+                </div>
+                
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                
+                <a href="/history" class="clear-btn">
+                    <i class="fas fa-redo"></i> Clear
+                </a>
+            </form>
+            
+            <!-- Active Filters -->
+            {% if search or stage or start_date or end_date %}
+            <div class="filters-row">
+                <div class="filter-tag">
+                    Active Filters:
+                </div>
+                {% if search %}
+                <div class="filter-tag">
+                    Search: "{{ search }}"
+                    <a href="?{{ request.args|remove_arg('search') }}" class="close">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+                {% endif %}
+                {% if stage %}
+                <div class="filter-tag">
+                    Stage: {{ stage|replace("_", " ") }}
+                    <a href="?{{ request.args|remove_arg('stage') }}" class="close">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+                {% endif %}
+                {% if start_date %}
+                <div class="filter-tag">
+                    From: {{ start_date }}
+                    <a href="?{{ request.args|remove_arg('start_date') }}" class="close">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+                {% endif %}
+                {% if end_date %}
+                <div class="filter-tag">
+                    To: {{ end_date }}
+                    <a href="?{{ request.args|remove_arg('end_date') }}" class="close">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- History Table -->
+        <section class="history-section">
+            <div class="table-header">
+                <h3 class="section-title"><i class="fas fa-table"></i> Patient History Records</h3>
+                <div class="table-actions">
+                    <a href="#" class="export-btn">
+                        <i class="fas fa-download"></i> Export CSV
+                    </a>
+                    <a href="#" class="export-btn">
+                        <i class="fas fa-print"></i> Print
+                    </a>
+                </div>
+            </div>
+            
+            {% if history_data %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sortable">Patient <i class="fas fa-sort"></i></th>
+                            <th>Contact</th>
+                            <th class="sortable">Latest Diagnosis <i class="fas fa-sort"></i></th>
+                            <th class="sortable">Last Check <i class="fas fa-sort"></i></th>
+                            <th>Retinal Image</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in history_data %}
+                            {% set p = row.patient %}
+                            {% set d = row.diagnosis %}
+                            <tr>
+                                <td>
+                                    <div class="patient-info">
+                                        <div class="patient-avatar">{{ p.name[0] }}</div>
+                                        <div class="patient-details">
+                                            <h4>{{ p.name }}</h4>
+                                            <p>ID: #{{ p.id }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="contact-info">
+                                        <div><i class="fas fa-envelope"></i> {{ p.email }}</div>
+                                        <div style="margin-top: 5px;"><i class="fas fa-phone"></i> {{ p.mobile }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="stage-badge stage-{{ d.result|lower|replace(' ', '-')|replace('_', '-') }}">
+                                        {{ d.result|replace('_', ' ') }}
+                                    </span>
+                                </td>
+                                <td class="date-cell">
+                                    {{ d.date.strftime("%d %b %Y") }}
+                                    <span class="time">{{ d.date.strftime("%I:%M %p") }}</span>
+                                </td>
+                                <td>
+                                    <img src="/{{ d.image }}" alt="Retinal Image" class="retina-image">
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <a href="{{ url_for('patient_history', pid=p.id) }}" class="action-btn view-btn">
+                                            <i class="fas fa-eye"></i> View History
+                                        </a>
+                                        <a href="/predict/{{ p.id }}" class="action-btn analysis-btn">
+                                            <i class="fas fa-search"></i> New Analysis
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <a href="#" class="page-btn"><i class="fas fa-chevron-left"></i></a>
+                <a href="#" class="page-btn active">1</a>
+                <a href="#" class="page-btn">2</a>
+                <a href="#" class="page-btn">3</a>
+                <a href="#" class="page-btn"><i class="fas fa-chevron-right"></i></a>
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <i class="fas fa-user-injured"></i>
+                <h3>No Patient Records Found</h3>
+                <p>No patients match your search criteria. Try adjusting your filters or add new patients to the system.</p>
+                <a href="/add_patient" class="action-btn view-btn" style="display: inline-flex;">
+                    <i class="fas fa-user-plus"></i> Add New Patient
+                </a>
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- Navigation -->
+        <div class="navigation">
+            <a href="/dashboard" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Diabetic Retinopathy Detection System &copy; 2023 | Patient records are confidential and protected</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sort table columns
+            const sortableHeaders = document.querySelectorAll('th.sortable');
+            
+            sortableHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    const column = this.cellIndex;
+                    const table = this.closest('table');
+                    const tbody = table.querySelector('tbody');
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    // Toggle sort direction
+                    const isAscending = !this.classList.contains('asc');
+                    this.classList.toggle('asc', isAscending);
+                    this.classList.toggle('desc', !isAscending);
+                    
+                    // Update sort icon
+                    const icon = this.querySelector('i');
+                    icon.className = isAscending ? 'fas fa-sort-up' : 'fas fa-sort-down';
+                    
+                    // Reset other headers
+                    sortableHeaders.forEach(h => {
+                        if (h !== this) {
+                            h.classList.remove('asc', 'desc');
+                            const otherIcon = h.querySelector('i');
+                            if (otherIcon) otherIcon.className = 'fas fa-sort';
+                        }
+                    });
+                    
+                    // Sort rows
+                    rows.sort((a, b) => {
+                        let aValue = a.cells[column].textContent.trim();
+                        let bValue = b.cells[column].textContent.trim();
+                        
+                        // For date columns
+                        if (column === 3) { // Date column
+                            aValue = new Date(a.cells[column].querySelector('.date-cell').textContent.split('\n')[0]);
+                            bValue = new Date(b.cells[column].querySelector('.date-cell').textContent.split('\n')[0]);
+                        }
+                        
+                        // For stage columns
+                        if (column === 2) { // Stage column
+                            const stageOrder = {
+                                'No DR': 0,
+                                'Mild': 1,
+                                'Moderate': 2,
+                                'Severe': 3,
+                                'Proliferative DR': 4
+                            };
+                            aValue = stageOrder[aValue] || 5;
+                            bValue = stageOrder[bValue] || 5;
+                        }
+                        
+                        if (aValue < bValue) return isAscending ? -1 : 1;
+                        if (aValue > bValue) return isAscending ? 1 : -1;
+                        return 0;
+                    });
+                    
+                    // Reorder table rows
+                    rows.forEach(row => tbody.appendChild(row));
+                });
+            });
+            
+            // Date range validation
+            const startDateInput = document.querySelector('input[name="start_date"]');
+            const endDateInput = document.querySelector('input[name="end_date"]');
+            
+            startDateInput.addEventListener('change', function() {
+                if (endDateInput.value && new Date(this.value) > new Date(endDateInput.value)) {
+                    alert('Start date cannot be after end date');
+                    this.value = '';
+                }
+            });
+            
+            endDateInput.addEventListener('change', function() {
+                if (startDateInput.value && new Date(this.value) < new Date(startDateInput.value)) {
+                    alert('End date cannot be before start date');
+                    this.value = '';
+                }
+            });
+            
+            // Image hover enhancement
+            const retinaImages = document.querySelectorAll('.retina-image');
+            retinaImages.forEach(img => {
+                img.addEventListener('mouseenter', function() {
+                    // Create overlay for better viewing
+                    const overlay = document.createElement('div');
+                    overlay.style.position = 'fixed';
+                    overlay.style.top = '0';
+                    overlay.style.left = '0';
+                    overlay.style.width = '100%';
+                    overlay.style.height = '100%';
+                    overlay.style.backgroundColor = 'rgba(0,0,0,0.8)';
+                    overlay.style.display = 'flex';
+                    overlay.style.justifyContent = 'center';
+                    overlay.style.alignItems = 'center';
+                    overlay.style.zIndex = '1000';
+                    overlay.style.cursor = 'zoom-out';
+                    
+                    const enlargedImg = document.createElement('img');
+                    enlargedImg.src = this.src;
+                    enlargedImg.style.maxWidth = '80%';
+                    enlargedImg.style.maxHeight = '80%';
+                    enlargedImg.style.borderRadius = '10px';
+                    enlargedImg.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
+                    
+                    overlay.appendChild(enlargedImg);
+                    overlay.addEventListener('click', function() {
+                        document.body.removeChild(overlay);
+                    });
+                    
+                    document.body.appendChild(overlay);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetic Retinopathy Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2a5c8b;
+            --primary-light: #e8f0fe;
+            --secondary: #28a197;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --success: #27ae60;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .clinic-info h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .clinic-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .doctor-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--primary);
+        }
+        
+        .doctor-details h2 {
+            color: var(--dark);
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .doctor-details p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        /* Logout Button */
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--danger);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3);
+        }
+        
+        .logout-btn i {
+            font-size: 16px;
+        }
+        
+        /* Stats Cards */
+        .stats-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-size: 20px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border-left: 5px solid var(--primary);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card.total-patients {
+            border-left-color: var(--primary);
+        }
+        
+        .card h4 {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .card-value {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-value b {
+            font-size: 32px;
+            color: var(--dark);
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .total-patients .card-icon {
+            background-color: rgba(42, 92, 139, 0.1);
+            color: var(--primary);
+        }
+        
+        /* Color coding for different DR stages */
+        .card[data-stage="No_DR"] {
+            border-left-color: var(--success);
+        }
+        
+        .card[data-stage="Mild"] {
+            border-left-color: #3498db;
+        }
+        
+        .card[data-stage="Moderate"] {
+            border-left-color: var(--warning);
+        }
+        
+        .card[data-stage="Severe"] {
+            border-left-color: #e67e22;
+        }
+        
+        .card[data-stage="Proliferate_DR"] {
+            border-left-color: var(--danger);
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .action-btn.add-patient:hover {
+            background-color: var(--success);
+        }
+        
+        .action-btn.history:hover {
+            background-color: var(--secondary);
+        }
+        
+        .action-btn.logout {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .action-btn.logout:hover {
+            background: #c0392b;
+        }
+        
+        .action-btn i {
+            font-size: 20px;
+        }
+        
+        /* Patients Table */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        th {
+            padding: 18px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+        
+        tbody tr:hover {
+            background-color: rgba(42, 92, 139, 0.05);
+        }
+        
+        td {
+            padding: 18px 15px;
+            color: var(--dark);
+        }
+        
+        .patient-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #f0f7ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+        
+        .date-cell {
+            font-weight: 500;
+        }
+        
+        .no-diagnosis {
+            color: var(--gray);
+            font-style: italic;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-predict {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .btn-predict:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-view {
+            background-color: #f0f7ff;
+            color: var(--secondary);
+        }
+        
+        .btn-view:hover {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        /* Stage badges for table */
+        .stage-badge {
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stage-badge.no-dr {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .stage-badge.mild {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .stage-badge.moderate {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .stage-badge.severe {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .stage-badge.proliferate {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .cards {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .header-right {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quick-actions {
+                justify-content: center;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+            }
+            
+            .action-cell {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section with Logout Button -->
+        <header class="header">
+            <div class="clinic-info">
+                <h1><i class="fas fa-eye"></i> {{ doctor.clinic }}</h1>
+                <p>Diabetic Retinopathy Detection System</p>
+            </div>
+            
+            <div class="header-right">
+                <div class="doctor-profile">
+                    <div class="doctor-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="doctor-details">
+                        <h2>Dr. {{ doctor.name }}</h2>
+                        <p>Ophthalmology Specialist</p>
+                    </div>
+                </div>
+                
+                <!-- Logout Button -->
+                <a href="/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </header>
+
+        <!-- Stats Cards Section -->
+        <section class="stats-section">
+            <h2 class="section-title"><i class="fas fa-chart-bar"></i> Clinic Overview</h2>
+            <div class="cards">
+                <div class="card total-patients">
+                    <h4>Total Patients</h4>
+                    <div class="card-value">
+                        <b>{{ total }}</b>
+                        <div class="card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                {% for k, v in stats.items() %}
+                <div class="card" data-stage="{{ k }}">
+                    <h4>{{ k.replace('_', ' ') }}</h4>
+                    <div class="card-value">
+                        <b>{{ v }}</b>
+                        <div class="card-icon">
+                            {% if k == "No_DR" %}
+                            <i class="fas fa-check-circle" style="color: #27ae60;"></i>
+                            {% elif k == "Mild" %}
+                            <i class="fas fa-exclamation-circle" style="color: #3498db;"></i>
+                            {% elif k == "Moderate" %}
+                            <i class="fas fa-exclamation-triangle" style="color: #f39c12;"></i>
+                            {% elif k == "Severe" %}
+                            <i class="fas fa-radiation" style="color: #e67e22;"></i>
+                            {% elif k == "Proliferate_DR" %}
+                            <i class="fas fa-skull-crossbones" style="color: #e74c3c;"></i>
+                            {% else %}
+                            <i class="fas fa-chart-line" style="color: #2a5c8b;"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="/add_patient" class="action-btn add-patient">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add New Patient</span>
+            </a>
+            <a href="/history" class="action-btn history">
+                <i class="fas fa-history"></i>
+                <span>View Patient History</span>
+            </a>
+        </div>
+
+        <!-- Recent Patients Table -->
+        <section class="recent-patients">
+            <h2 class="section-title"><i class="fas fa-clock"></i> Recent Patients</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Last Diagnosis</th>
+                            <th>Stage</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in dashboard_data %}
+                        <tr>
+                            <td>
+                                <div class="patient-info">
+                                    <div class="patient-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ item.patient.name }}</strong><br>
+                                        <small>ID: {{ item.patient.id }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="date-cell">
+                                {% if item.diagnosis and item.diagnosis.date %}
+                                    {{ item.diagnosis.date.strftime("%d %b, %Y") }}
+                                    <div class="time">{{ item.diagnosis.date.strftime("%I:%M %p") }}</div>
+                                {% else %}
+                                    <div class="no-diagnosis">
+                                        <i class="fas fa-clock"></i>
+                                        No diagnosis yet
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.diagnosis and item.diagnosis.result %}
+                                    {% if item.diagnosis.result == "No_DR" %}
+                                        <span class="stage-badge no-dr">No DR</span>
+                                    {% elif item.diagnosis.result == "Mild" %}
+                                        <span class="stage-badge mild">Mild</span>
+                                    {% elif item.diagnosis.result == "Moderate" %}
+                                        <span class="stage-badge moderate">Moderate</span>
+                                    {% elif item.diagnosis.result == "Severe" %}
+                                        <span class="stage-badge severe">Severe</span>
+                                    {% elif item.diagnosis.result == "Proliferate_DR" %}
+                                        <span class="stage-badge proliferate">Proliferate DR</span>
+                                    {% else %}
+                                        <span class="stage-badge">{{ item.diagnosis.result }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="no-diagnosis">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-cell">
+                                    <a href="/predict/{{ item.patient.id }}" class="btn btn-predict">
+                                        <i class="fas fa-stethoscope"></i> Predict
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Diabetic Retinopathy Detection System &copy; <span id="currentYear"></span> | Secure Medical Platform</p>
+        </footer>
+    </div>
+
+    <script>
+        // Add interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Card hover effects
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Action buttons animation
+            const actionBtns = document.querySelectorAll('.action-btn');
+            actionBtns.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Set current year in footer
+            const currentYear = new Date().getFullYear();
+            document.getElementById('currentYear').textContent = currentYear;
+            
+            // Logout button confirmation
+            const logoutBtn = document.querySelector('.logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    if (!confirm('Are you sure you want to logout?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+            
+            // Table row click effect
+            const tableRows = document.querySelectorAll('tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on a button
+                    if (!e.target.closest('a') && !e.target.closest('button')) {
+                        // Remove active class from all rows
+                        tableRows.forEach(r => r.classList.remove('active'));
+                        // Add active class to clicked row
+                        this.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

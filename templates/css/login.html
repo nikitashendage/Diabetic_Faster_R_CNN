@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctor Login</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #eaf1fb, #f6f9ff);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: #ffffff;
+            width: 360px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 5px;
+            color: #1a73e8;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .login-container input:focus {
+            outline: none;
+            border-color: #1a73e8;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 10px;
+            background: #1a73e8;
+            border: none;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-container button:hover {
+            background: #155ec0;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #1a73e8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .clinic-badge {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="clinic-badge">
+        Diabetic Retinography System
+    </div>
+
+    <h2>Doctor Login</h2>
+    <div class="subtitle">
+        Secure access for medical professionals
+    </div>
+
+    <form method="post">
+        <input name="email" type="email" placeholder="Email Address" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="register-link">
+        New doctor?
+        <a href="/register">Create an account</a>
+    </div>
+
+</div>
+
+</body>
+</html>
